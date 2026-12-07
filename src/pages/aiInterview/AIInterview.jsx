@@ -71,7 +71,7 @@ function AIInterview() {
     setVisibleAnswers({});
 
     try {
-      const response = await fetch("http://localhost:5000/api/ai/generate", {
+      const response = await fetch(`${import.meta.env.VITE_API_URL || ""}/api/ai/generate`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
