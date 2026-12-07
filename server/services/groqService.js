@@ -1,6 +1,6 @@
 import Groq from "groq-sdk";
 
-const defaultModel = "qwen/qwen3.6-27b";
+const defaultModel = "qwen/qwen3.8-27b";
 
 function getGroqClient() {
   const apiKey = process.env.GROQ_API_KEY?.trim();

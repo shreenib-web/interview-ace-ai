@@ -59,7 +59,7 @@ Create a `server/.env` file. The backend reads its settings from this file.
 
 ```env
 GROQ_API_KEY=your_groq_api_key_here
-GROQ_MODEL=qwen/qwen3.6-27b   # optional, this is the default
+GROQ_MODEL=qwen/qwen3.8-27b   # optional, this is the default
 PORT=5000                     # optional
 CLIENT_URL=http://localhost:5173   # optional, the frontend origin allowed by CORS
 ```
