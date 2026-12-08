@@ -23,7 +23,7 @@ function Hero() {
 
           <div className="mt-8 flex gap-4">
             <Link
-              to="/questions"
+              to="/register"
               className="bg-cyan-500 hover:bg-cyan-600 px-6 py-3 rounded-lg font-semibold"
             >
               Get Started

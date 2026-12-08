@@ -1,6 +1,9 @@
 import { Routes, Route } from "react-router-dom";
 
 import Home from "../components/common/Home";
+import ProtectedRoute from "../components/auth/ProtectedRoute";
+import Login from "../features/auth/pages/Login";
+import Register from "../features/auth/pages/Register";
 
 import DashboardLayout from "../layouts/DashboardLayout";
 import Dashboard from "../features/dashboard/pages/Dashboard";
@@ -14,14 +17,17 @@ function AppRoutes() {
   return (
     <Routes>
       <Route path="/" element={<Home />} />
-      <Route element={<DashboardLayout />}>
-        <Route path="/dashboard" element={<Dashboard />} />
-        <Route path="/dashboard/ProgressChart" element={<ProgressChart />} />
-        <Route path="/questions" element={<Questions />} />
-        <Route path="/bookmarks" element={<Bookmarks />} />
-        <Route path="/quiz" element={<Quiz />} />
-        <Route path="/ai-interview" element={<AIInterview />} />
-      
+      <Route path="/login" element={<Login />} />
+      <Route path="/register" element={<Register />} />
+      <Route element={<ProtectedRoute />}>
+        <Route element={<DashboardLayout />}>
+          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/dashboard/ProgressChart" element={<ProgressChart />} />
+          <Route path="/questions" element={<Questions />} />
+          <Route path="/bookmarks" element={<Bookmarks />} />
+          <Route path="/quiz" element={<Quiz />} />
+          <Route path="/ai-interview" element={<AIInterview />} />
+        </Route>
       </Route>
     </Routes>
   );

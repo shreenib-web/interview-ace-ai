@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Bot, ChevronDown, Loader2, Sparkles } from "lucide-react";
+import { apiFetch } from "../../lib/api";
 
 const technologies = ["React", "JavaScript", "HTML", "CSS", "Node.js", "SQL"];
 const difficulties = ["Easy", "Medium", "Hard"];
@@ -71,19 +72,10 @@ function AIInterview() {
     setVisibleAnswers({});
 
     try {
-      const response = await fetch(`${import.meta.env.VITE_API_URL || ""}/api/ai/generate`, {
+      const data = await apiFetch("/api/ai/generate", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(form),
+        body: form,
       });
-
-      if (!response.ok) {
-        throw new Error("Question generation failed.");
-      }
-
-      const data = await response.json();
 
       if (!data.success || !Array.isArray(data.questions)) {
         throw new Error("Invalid question response.");

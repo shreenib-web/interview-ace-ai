@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import QuizCard from "../../components/quiz/QuizCard";
 import QuizResult from "../../components/quiz/QuizResult";
 import quizQuestions, { quizSubjects } from "../../data/quizQuestions";
+import useAuth from "../../hooks/useAuth";
 
 const emptyQuestions = [];
 
@@ -10,6 +11,7 @@ function Quiz() {
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [selectedAnswers, setSelectedAnswers] = useState({});
   const [showResult, setShowResult] = useState(false);
+  const { saveQuizResult } = useAuth();
   const activeQuestions = quizQuestions[selectedSubject] || emptyQuestions;
 
   const currentQuestion = activeQuestions[currentQuestionIndex];
@@ -46,6 +48,13 @@ function Quiz() {
   const handleNext = () => {
     if (isLastQuestion) {
       setShowResult(true);
+      saveQuizResult({
+        subject: selectedSubject,
+        correctAnswers,
+        totalQuestions: activeQuestions.length,
+      }).catch((error) => {
+        console.error("Saving quiz result failed:", error);
+      });
       return;
     }
 

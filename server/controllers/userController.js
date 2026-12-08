@@ -1,0 +1,64 @@
+import { getSafeUser } from "./authController.js";
+
+const MAX_BOOKMARKS = 1000;
+const MAX_QUIZ_RESULTS = 500;
+
+export async function updateBookmarks(req, res) {
+  const { bookmarks } = req.body;
+
+  const isValid =
+    Array.isArray(bookmarks) &&
+    bookmarks.length <= MAX_BOOKMARKS &&
+    bookmarks.every(
+      (id) => typeof id === "number" || (typeof id === "string" && id.length <= 100)
+    );
+
+  if (!isValid) {
+    return res.status(400).json({ message: "Bookmarks must be a list of question ids." });
+  }
+
+  try {
+    req.user.bookmarks = [...new Set(bookmarks)];
+    await req.user.save();
+
+    return res.json({ user: getSafeUser(req.user) });
+  } catch (error) {
+    console.error("Saving bookmarks failed:", error.message);
+    return res.status(500).json({ message: "Unable to save bookmarks." });
+  }
+}
+
+export async function addQuizResult(req, res) {
+  const subject = String(req.body.subject || "").trim();
+  const correctAnswers = Number(req.body.correctAnswers);
+  const totalQuestions = Number(req.body.totalQuestions);
+
+  const isValid =
+    subject &&
+    subject.length <= 50 &&
+    Number.isInteger(totalQuestions) &&
+    totalQuestions > 0 &&
+    totalQuestions <= 100 &&
+    Number.isInteger(correctAnswers) &&
+    correctAnswers >= 0 &&
+    correctAnswers <= totalQuestions;
+
+  if (!isValid) {
+    return res.status(400).json({ message: "Invalid quiz result." });
+  }
+
+  try {
+    req.user.quizResults.push({ subject, correctAnswers, totalQuestions });
+
+    if (req.user.quizResults.length > MAX_QUIZ_RESULTS) {
+      req.user.quizResults.splice(0, req.user.quizResults.length - MAX_QUIZ_RESULTS);
+    }
+
+    await req.user.save();
+
+    return res.status(201).json({ user: getSafeUser(req.user) });
+  } catch (error) {
+    console.error("Saving quiz result failed:", error.message);
+    return res.status(500).json({ message: "Unable to save quiz result." });
+  }
+}
