@@ -10,16 +10,19 @@ function Dashboard() {
   const averageScore = getAverageScore(results);
   const streak = getStreak(results);
   const firstName = user.fullName.split(" ")[0];
+  const isReturningUser = (user.loginCount || 1) > 1;
 
   return (
     <div>
       <div className="mb-8">
         <h1 className="text-3xl font-bold text-white">
-          Welcome Back, {firstName} 👋
+          {isReturningUser ? "Welcome Back" : "Welcome"}, {firstName} 👋
         </h1>
 
         <p className="text-slate-400">
-          Here's your interview preparation summary.
+          {isReturningUser
+            ? "Here's your interview preparation summary."
+            : "Your account is ready. Take a quiz or bookmark questions to start tracking your progress."}
         </p>
       </div>
 

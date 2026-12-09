@@ -4,6 +4,15 @@ import User from "../models/User.js";
 
 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+function isStrongPassword(password) {
+  return (
+    password.length >= 8 &&
+    /[A-Za-z]/.test(password) &&
+    /\d/.test(password) &&
+    /[^A-Za-z0-9]/.test(password)
+  );
+}
+
 export function getSafeUser(user) {
   return {
     id: user._id,
@@ -11,6 +20,7 @@ export function getSafeUser(user) {
     email: user.email,
     bookmarks: user.bookmarks,
     quizResults: user.quizResults,
+    loginCount: user.loginCount,
     createdAt: user.createdAt,
   };
 }
@@ -39,8 +49,10 @@ export async function register(req, res) {
       return res.status(400).json({ message: "Please enter a valid email address." });
     }
 
-    if (password.length < 8) {
-      return res.status(400).json({ message: "Password must be at least 8 characters." });
+    if (!isStrongPassword(password)) {
+      return res.status(400).json({
+        message: "Password must be at least 8 characters and include a letter, a number and a special character.",
+      });
     }
 
     const existingUser = await User.findOne({ email });
@@ -55,6 +67,7 @@ export async function register(req, res) {
       fullName,
       email,
       password: hashedPassword,
+      loginCount: 1,
     });
 
     return res.status(201).json({
@@ -85,6 +98,9 @@ export async function login(req, res) {
     if (!user || !(await bcrypt.compare(password, user.password))) {
       return res.status(401).json({ message: "Invalid email or password." });
     }
+
+    user.loginCount = (user.loginCount || 1) + 1;
+    await User.updateOne({ _id: user._id }, { $set: { loginCount: user.loginCount } });
 
     return res.json({
       message: "Login successful",

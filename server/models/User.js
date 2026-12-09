@@ -36,6 +36,11 @@ const userSchema = new mongoose.Schema({
     type: [quizResultSchema],
     default: [],
   },
+  // Registration counts as the first login, so 1 means a brand-new user.
+  loginCount: {
+    type: Number,
+    default: 1,
+  },
   createdAt: {
     type: Date,
     default: Date.now,

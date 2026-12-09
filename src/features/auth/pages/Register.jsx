@@ -8,7 +8,8 @@ const inputClass =
 const fields = [
   { name: "fullName", label: "Full Name", type: "text", placeholder: "Enter your full name", autoComplete: "name" },
   { name: "email", label: "Email", type: "email", placeholder: "Enter your email", autoComplete: "email" },
-  { name: "password", label: "Password", type: "password", placeholder: "At least 8 characters", autoComplete: "new-password" },
+  { name: "password", label: "Password", type: "password", placeholder: "e.g. Interview@123", autoComplete: "new-password",
+    hint: "At least 8 characters, with a letter, a number and a special character (e.g. @ # $ !)." },
   { name: "confirmPassword", label: "Confirm Password", type: "password", placeholder: "Confirm your password", autoComplete: "new-password" },
 ];
 
@@ -37,8 +38,15 @@ function Register() {
     event.preventDefault();
     setError("");
 
-    if (formData.password.length < 8) {
-      setError("Password must be at least 8 characters.");
+    const { password } = formData;
+    const isStrongPassword =
+      password.length >= 8 &&
+      /[A-Za-z]/.test(password) &&
+      /\d/.test(password) &&
+      /[^A-Za-z0-9]/.test(password);
+
+    if (!isStrongPassword) {
+      setError("Password must be at least 8 characters and include a letter, a number and a special character.");
       return;
     }
 
@@ -86,6 +94,9 @@ function Register() {
                 placeholder={field.placeholder}
                 className={inputClass}
               />
+              {field.hint && (
+                <p className="mt-2 text-xs text-slate-400">{field.hint}</p>
+              )}
             </div>
           ))}
 
